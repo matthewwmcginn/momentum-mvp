@@ -1,42 +1,61 @@
-import React, { useState } from 'react';
-import {
-  StyleSheet,
-  ScrollView,
-  View,
-  Text,
-  TouchableOpacity,
-  Modal,
-} from 'react-native';
-import QRCodeDisplay from '@/components/QRCodeDisplay';
-import { mockCoverPurchases } from '@/lib/mockData';
-import { CoverPurchase } from '@/lib/types';
+import React from 'react';
+import { StyleSheet, ScrollView, View, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { mockOrders } from '@/lib/petData';
+import { Order } from '@/lib/types';
 
-export default function MyCoversScreen() {
-  const [selectedPurchase, setSelectedPurchase] = useState<CoverPurchase | null>(
-    null
-  );
-
+export default function OrdersScreen() {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
     });
   };
 
-  const getStatusColor = (status: string) => {
+  const getStatusIcon = (status: Order['status']) => {
     switch (status) {
       case 'confirmed':
-        return '#22c55e';
-      case 'pending':
-        return '#eab308';
-      case 'used':
-        return '#999';
-      case 'refunded':
-        return '#ef4444';
+        return 'checkmark-circle';
+      case 'preparing':
+        return 'restaurant';
+      case 'out_for_delivery':
+        return 'car';
+      case 'delivered':
+        return 'checkmark-done-circle';
+      case 'cancelled':
+        return 'close-circle';
+      default:
+        return 'time';
+    }
+  };
+
+  const getStatusColor = (status: Order['status']) => {
+    switch (status) {
+      case 'confirmed':
+        return '#4CAF50';
+      case 'preparing':
+        return '#FF9800';
+      case 'out_for_delivery':
+        return '#2196F3';
+      case 'delivered':
+        return '#4CAF50';
+      case 'cancelled':
+        return '#f44336';
       default:
         return '#999';
+    }
+  };
+
+  const getStatusLabel = (status: Order['status']) => {
+    switch (status) {
+      case 'out_for_delivery':
+        return 'Out for Delivery';
+      default:
+        return status.charAt(0).toUpperCase() + status.slice(1);
     }
   };
 
@@ -44,99 +63,84 @@ export default function MyCoversScreen() {
     <View style={styles.container}>
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.title}>My Covers</Text>
-          <Text style={styles.subtitle}>
-            Your purchased cover tickets
-          </Text>
+          <Text style={styles.title}>My Orders</Text>
+          <Text style={styles.subtitle}>Track your delivery orders</Text>
         </View>
 
-        {mockCoverPurchases.length === 0 ? (
+        {mockOrders.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No covers purchased yet</Text>
+            <Ionicons name="receipt-outline" size={80} color="#333" />
+            <Text style={styles.emptyText}>No orders yet</Text>
             <Text style={styles.emptySubtext}>
-              Browse the marketplace to buy cover for events
+              Start shopping to place your first order
             </Text>
           </View>
         ) : (
-          mockCoverPurchases.map((purchase) => (
-            <TouchableOpacity
-              key={purchase.id}
-              style={styles.card}
-              onPress={() => setSelectedPurchase(purchase)}
-              activeOpacity={0.7}
-            >
-              <View style={styles.cardHeader}>
-                <Text style={styles.eventName}>
-                  {purchase.event?.name || 'Event'}
-                </Text>
+          mockOrders.map((order) => (
+            <View key={order.id} style={styles.orderCard}>
+              <View style={styles.orderHeader}>
+                <Text style={styles.orderId}>Order #{order.id}</Text>
                 <View
                   style={[
                     styles.statusBadge,
-                    { backgroundColor: getStatusColor(purchase.status) },
+                    { backgroundColor: getStatusColor(order.status) },
                   ]}
                 >
-                  <Text style={styles.statusText}>
-                    {purchase.status.toUpperCase()}
-                  </Text>
+                  <Ionicons
+                    name={getStatusIcon(order.status)}
+                    size={14}
+                    color="#fff"
+                    style={styles.statusIcon}
+                  />
+                  <Text style={styles.statusText}>{getStatusLabel(order.status)}</Text>
                 </View>
               </View>
 
-              {purchase.venue && (
-                <Text style={styles.venueName}>{purchase.venue.name}</Text>
-              )}
-
-              <View style={styles.details}>
-                <Text style={styles.detailText}>
-                  Quantity: {purchase.quantity}
-                </Text>
-                <Text style={styles.detailText}>
-                  Total: ${purchase.total_price.toFixed(2)}
-                </Text>
+              <View style={styles.orderItems}>
+                {order.items.map((item, index) => (
+                  <View key={index} style={styles.orderItem}>
+                    <Text style={styles.itemName}>
+                      {item.quantity}x {item.product.name}
+                    </Text>
+                    <Text style={styles.itemPrice}>
+                      ${(item.product.price * item.quantity).toFixed(2)}
+                    </Text>
+                  </View>
+                ))}
               </View>
 
-              <Text style={styles.purchaseDate}>
-                Purchased: {formatDate(purchase.purchase_date)}
-              </Text>
+              <View style={styles.divider} />
 
-              {purchase.status === 'confirmed' && (
-                <TouchableOpacity
-                  style={styles.viewQRButton}
-                  onPress={() => setSelectedPurchase(purchase)}
-                >
-                  <Text style={styles.viewQRText}>View QR Code</Text>
-                </TouchableOpacity>
-              )}
-            </TouchableOpacity>
+              <View style={styles.orderFooter}>
+                <View style={styles.addressContainer}>
+                  <Ionicons name="location" size={16} color="#999" />
+                  <Text style={styles.addressText}>
+                    {order.delivery_address.street}, {order.delivery_address.city}
+                  </Text>
+                </View>
+
+                {order.estimated_delivery && (
+                  <View style={styles.deliveryTime}>
+                    <Ionicons name="time" size={16} color="#4CAF50" />
+                    <Text style={styles.deliveryTimeText}>
+                      Est: {formatDate(order.estimated_delivery)}
+                    </Text>
+                  </View>
+                )}
+
+                <View style={styles.totalContainer}>
+                  <Text style={styles.totalLabel}>Total</Text>
+                  <Text style={styles.totalValue}>${order.total.toFixed(2)}</Text>
+                </View>
+
+                <Text style={styles.orderDate}>
+                  Ordered: {formatDate(order.created_at)}
+                </Text>
+              </View>
+            </View>
           ))
         )}
       </ScrollView>
-
-      {/* QR Code Modal */}
-      <Modal
-        visible={selectedPurchase !== null}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setSelectedPurchase(null)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => setSelectedPurchase(null)}
-            >
-              <Text style={styles.closeButtonText}>✕</Text>
-            </TouchableOpacity>
-
-            {selectedPurchase && (
-              <QRCodeDisplay
-                qrCode={selectedPurchase.qr_code || 'NO_QR_CODE'}
-                eventName={selectedPurchase.event?.name || 'Event'}
-                venueName={selectedPurchase.venue?.name || 'Venue'}
-              />
-            )}
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -151,6 +155,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
+    paddingTop: 80,
   },
   header: {
     marginBottom: 24,
@@ -166,7 +171,6 @@ const styles = StyleSheet.create({
     color: '#999',
   },
   emptyState: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 60,
@@ -174,6 +178,7 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     color: '#fff',
+    marginTop: 16,
     marginBottom: 8,
   },
   emptySubtext: {
@@ -181,83 +186,104 @@ const styles = StyleSheet.create({
     color: '#999',
     textAlign: 'center',
   },
-  card: {
+  orderCard: {
     backgroundColor: '#1a1a1a',
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#333',
   },
-  cardHeader: {
+  orderHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
   },
-  eventName: {
-    fontSize: 18,
+  orderId: {
+    fontSize: 16,
     fontWeight: 'bold',
     color: '#fff',
-    flex: 1,
   },
   statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingVertical: 6,
     borderRadius: 12,
+  },
+  statusIcon: {
+    marginRight: 4,
   },
   statusText: {
     color: '#fff',
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '600',
   },
-  venueName: {
-    fontSize: 16,
-    color: '#007AFF',
+  orderItems: {
     marginBottom: 12,
   },
-  details: {
+  orderItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 6,
   },
-  detailText: {
+  itemName: {
     fontSize: 14,
-    color: '#fff',
-  },
-  purchaseDate: {
-    fontSize: 12,
-    color: '#999',
-    marginTop: 8,
-  },
-  viewQRButton: {
-    backgroundColor: '#007AFF',
-    borderRadius: 8,
-    padding: 12,
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  viewQRText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  modalOverlay: {
+    color: '#ddd',
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.9)',
-    justifyContent: 'center',
+  },
+  itemPrice: {
+    fontSize: 14,
+    color: '#4CAF50',
+    fontWeight: '500',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#333',
+    marginVertical: 12,
+  },
+  orderFooter: {
+    gap: 8,
+  },
+  addressContainer: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
   },
-  modalContent: {
-    width: '90%',
-    maxWidth: 400,
+  addressText: {
+    fontSize: 13,
+    color: '#999',
+    flex: 1,
   },
-  closeButton: {
-    alignSelf: 'flex-end',
-    padding: 12,
-    marginBottom: 16,
+  deliveryTime: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
-  closeButtonText: {
+  deliveryTimeText: {
+    fontSize: 13,
+    color: '#4CAF50',
+    fontWeight: '500',
+  },
+  totalContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
+  totalLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
     color: '#fff',
-    fontSize: 32,
-    fontWeight: '300',
+  },
+  totalValue: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#4CAF50',
+  },
+  orderDate: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 4,
   },
 });

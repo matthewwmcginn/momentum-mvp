@@ -95,3 +95,50 @@ export interface VenueWithLockIns extends Venue {
   momentum_rating: MomentumRating;
   friends_checked_in: User[];
 }
+
+// Pet Delivery App Types
+export type ProductCategory = 'food' | 'treats' | 'toys' | 'accessories' | 'health' | 'grooming';
+
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  category: ProductCategory;
+  image_url: string;
+  in_stock: boolean;
+  brand: string;
+  weight?: string;
+  rating: number;
+  review_count: number;
+  created_at: string;
+}
+
+export interface CartItem {
+  product: Product;
+  quantity: number;
+}
+
+export interface DeliveryAddress {
+  id: string;
+  user_id: string;
+  street: string;
+  city: string;
+  state: string;
+  zip_code: string;
+  is_default: boolean;
+}
+
+export interface Order {
+  id: string;
+  user_id: string;
+  items: CartItem[];
+  delivery_address: DeliveryAddress;
+  subtotal: number;
+  delivery_fee: number;
+  tax: number;
+  total: number;
+  status: 'pending' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled';
+  created_at: string;
+  estimated_delivery?: string;
+}

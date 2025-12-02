@@ -1,0 +1,310 @@
+import { Product, DeliveryAddress, Order } from './types';
+
+// Mock Pet Products
+export const mockProducts: Product[] = [
+  // Dog Food
+  {
+    id: '1',
+    name: 'Premium Adult Dog Food',
+    description: 'High-quality protein-rich dry food for adult dogs. Made with real chicken and wholesome grains.',
+    price: 49.99,
+    category: 'food',
+    image_url: 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=400',
+    in_stock: true,
+    brand: 'PawsNutrition',
+    weight: '30 lbs',
+    rating: 4.8,
+    review_count: 342,
+    created_at: '2024-01-01T00:00:00Z',
+  },
+  {
+    id: '2',
+    name: 'Puppy Growth Formula',
+    description: 'Specially formulated for growing puppies with DHA for brain development.',
+    price: 39.99,
+    category: 'food',
+    image_url: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=400',
+    in_stock: true,
+    brand: 'PawsNutrition',
+    weight: '15 lbs',
+    rating: 4.9,
+    review_count: 521,
+    created_at: '2024-01-02T00:00:00Z',
+  },
+  {
+    id: '3',
+    name: 'Grain-Free Salmon Recipe',
+    description: 'Premium grain-free dog food made with wild-caught salmon for dogs with sensitivities.',
+    price: 59.99,
+    category: 'food',
+    image_url: 'https://images.unsplash.com/photo-1585664811087-47f65abbad64?w=400',
+    in_stock: true,
+    brand: 'WildPaws',
+    weight: '25 lbs',
+    rating: 4.7,
+    review_count: 198,
+    created_at: '2024-01-03T00:00:00Z',
+  },
+
+  // Treats
+  {
+    id: '4',
+    name: 'Natural Training Treats',
+    description: 'Small, soft training treats made with real chicken. Perfect for positive reinforcement.',
+    price: 12.99,
+    category: 'treats',
+    image_url: 'https://images.unsplash.com/photo-1623387641168-d9803ddd3f35?w=400',
+    in_stock: true,
+    brand: 'TreatTime',
+    weight: '1 lb',
+    rating: 4.6,
+    review_count: 892,
+    created_at: '2024-01-04T00:00:00Z',
+  },
+  {
+    id: '5',
+    name: 'Dental Chew Sticks',
+    description: 'Long-lasting dental chews that help clean teeth and freshen breath.',
+    price: 15.99,
+    category: 'treats',
+    image_url: 'https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?w=400',
+    in_stock: true,
+    brand: 'DentalDog',
+    weight: '20 oz',
+    rating: 4.5,
+    review_count: 445,
+    created_at: '2024-01-05T00:00:00Z',
+  },
+  {
+    id: '6',
+    name: 'Peanut Butter Biscuits',
+    description: 'Crunchy all-natural biscuits with real peanut butter. No artificial flavors.',
+    price: 9.99,
+    category: 'treats',
+    image_url: 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=400',
+    in_stock: true,
+    brand: 'BiscuitBarn',
+    weight: '16 oz',
+    rating: 4.8,
+    review_count: 673,
+    created_at: '2024-01-06T00:00:00Z',
+  },
+
+  // Toys
+  {
+    id: '7',
+    name: 'Durable Rope Tug Toy',
+    description: 'Heavy-duty rope toy perfect for tug-of-war and interactive play.',
+    price: 14.99,
+    category: 'toys',
+    image_url: 'https://images.unsplash.com/photo-1535294435445-d7249524ef2e?w=400',
+    in_stock: true,
+    brand: 'PlayPaws',
+    rating: 4.4,
+    review_count: 234,
+    created_at: '2024-01-07T00:00:00Z',
+  },
+  {
+    id: '8',
+    name: 'Interactive Puzzle Feeder',
+    description: 'Mental stimulation toy that dispenses treats as your dog plays.',
+    price: 24.99,
+    category: 'toys',
+    image_url: 'https://images.unsplash.com/photo-1591769225440-811ad7d6eab3?w=400',
+    in_stock: true,
+    brand: 'BrainGames',
+    rating: 4.7,
+    review_count: 567,
+    created_at: '2024-01-08T00:00:00Z',
+  },
+  {
+    id: '9',
+    name: 'Squeaky Plush Ball',
+    description: 'Soft plush ball with built-in squeaker for hours of fun.',
+    price: 8.99,
+    category: 'toys',
+    image_url: 'https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?w=400',
+    in_stock: true,
+    brand: 'PlayPaws',
+    rating: 4.3,
+    review_count: 421,
+    created_at: '2024-01-09T00:00:00Z',
+  },
+
+  // Accessories
+  {
+    id: '10',
+    name: 'Adjustable Nylon Leash',
+    description: 'Durable 6-foot leash with padded handle for comfortable walks.',
+    price: 19.99,
+    category: 'accessories',
+    image_url: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400',
+    in_stock: true,
+    brand: 'WalkTime',
+    rating: 4.6,
+    review_count: 312,
+    created_at: '2024-01-10T00:00:00Z',
+  },
+  {
+    id: '11',
+    name: 'Reflective Dog Collar',
+    description: 'Adjustable collar with reflective stitching for nighttime visibility.',
+    price: 16.99,
+    category: 'accessories',
+    image_url: 'https://images.unsplash.com/photo-1615751072497-5f5169febe17?w=400',
+    in_stock: true,
+    brand: 'SafePaws',
+    rating: 4.7,
+    review_count: 289,
+    created_at: '2024-01-11T00:00:00Z',
+  },
+  {
+    id: '12',
+    name: 'Stainless Steel Food Bowl',
+    description: 'Non-slip stainless steel bowl, dishwasher safe and rust-resistant.',
+    price: 12.99,
+    category: 'accessories',
+    image_url: 'https://images.unsplash.com/photo-1591856419307-5a136e9b35e3?w=400',
+    in_stock: true,
+    brand: 'FeedWell',
+    rating: 4.8,
+    review_count: 445,
+    created_at: '2024-01-12T00:00:00Z',
+  },
+
+  // Health & Grooming
+  {
+    id: '13',
+    name: 'Multi-Vitamin Supplement',
+    description: 'Daily multivitamin chews for optimal health and immunity.',
+    price: 29.99,
+    category: 'health',
+    image_url: 'https://images.unsplash.com/photo-1584553684929-5d796c8d81f2?w=400',
+    in_stock: true,
+    brand: 'HealthyPaws',
+    weight: '60 chews',
+    rating: 4.9,
+    review_count: 678,
+    created_at: '2024-01-13T00:00:00Z',
+  },
+  {
+    id: '14',
+    name: 'Flea & Tick Prevention',
+    description: 'Monthly topical treatment for fleas, ticks, and mosquitoes.',
+    price: 54.99,
+    category: 'health',
+    image_url: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=400',
+    in_stock: true,
+    brand: 'GuardDog',
+    weight: '3 doses',
+    rating: 4.8,
+    review_count: 912,
+    created_at: '2024-01-14T00:00:00Z',
+  },
+  {
+    id: '15',
+    name: 'Professional Grooming Brush',
+    description: 'Self-cleaning slicker brush for all coat types. Removes loose fur and tangles.',
+    price: 18.99,
+    category: 'grooming',
+    image_url: 'https://images.unsplash.com/photo-1581404529959-e5c2d5e3e770?w=400',
+    in_stock: true,
+    brand: 'GroomPro',
+    rating: 4.7,
+    review_count: 534,
+    created_at: '2024-01-15T00:00:00Z',
+  },
+  {
+    id: '16',
+    name: 'Oatmeal Shampoo',
+    description: 'Gentle hypoallergenic shampoo for sensitive skin. Soothes and moisturizes.',
+    price: 13.99,
+    category: 'grooming',
+    image_url: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400',
+    in_stock: true,
+    brand: 'CleanPaws',
+    weight: '16 oz',
+    rating: 4.6,
+    review_count: 389,
+    created_at: '2024-01-16T00:00:00Z',
+  },
+];
+
+// Mock Delivery Addresses
+export const mockAddresses: DeliveryAddress[] = [
+  {
+    id: '1',
+    user_id: '1',
+    street: '123 Main Street',
+    city: 'Austin',
+    state: 'TX',
+    zip_code: '78701',
+    is_default: true,
+  },
+  {
+    id: '2',
+    user_id: '1',
+    street: '456 Oak Avenue',
+    city: 'Austin',
+    state: 'TX',
+    zip_code: '78702',
+    is_default: false,
+  },
+];
+
+// Mock Orders
+export const mockOrders: Order[] = [
+  {
+    id: '1',
+    user_id: '1',
+    items: [
+      { product: mockProducts[0], quantity: 1 },
+      { product: mockProducts[3], quantity: 2 },
+    ],
+    delivery_address: mockAddresses[0],
+    subtotal: 75.97,
+    delivery_fee: 5.99,
+    tax: 6.08,
+    total: 88.04,
+    status: 'delivered',
+    created_at: '2024-11-25T14:30:00Z',
+    estimated_delivery: '2024-11-25T16:30:00Z',
+  },
+  {
+    id: '2',
+    user_id: '1',
+    items: [
+      { product: mockProducts[1], quantity: 1 },
+      { product: mockProducts[7], quantity: 1 },
+    ],
+    delivery_address: mockAddresses[0],
+    subtotal: 64.98,
+    delivery_fee: 5.99,
+    tax: 5.20,
+    total: 76.17,
+    status: 'out_for_delivery',
+    created_at: '2024-12-01T10:15:00Z',
+    estimated_delivery: '2024-12-01T12:15:00Z',
+  },
+];
+
+// Helper function to get products by category
+export function getProductsByCategory(category: string): Product[] {
+  if (category === 'all') return mockProducts;
+  return mockProducts.filter((product) => product.category === category);
+}
+
+// Helper function to calculate cart total
+export function calculateCartTotal(items: { product: Product; quantity: number }[]) {
+  const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const deliveryFee = 5.99;
+  const tax = subtotal * 0.08; // 8% tax
+  const total = subtotal + deliveryFee + tax;
+
+  return {
+    subtotal: Number(subtotal.toFixed(2)),
+    deliveryFee,
+    tax: Number(tax.toFixed(2)),
+    total: Number(total.toFixed(2)),
+  };
+}
